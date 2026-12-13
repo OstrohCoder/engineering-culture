@@ -5,18 +5,25 @@
 будете на ЛР3, і ті самі тести мають лишитись зеленими без жодної правки.
 """
 
+from typing import NamedTuple
+
 BULK_QUANTITY = 10
 BULK_DISCOUNT = 0.05
 
 MEDIUM_ORDER_TOTAL = 500
 LARGE_ORDER_TOTAL = 1000
 
-REGULAR_LARGE_DISCOUNT = 0.1
-REGULAR_MEDIUM_DISCOUNT = 0.05
-VIP_LARGE_DISCOUNT = 0.15
-VIP_MEDIUM_DISCOUNT = 0.1
-STAFF_LARGE_DISCOUNT = 0.2
-STAFF_MEDIUM_DISCOUNT = 0.15
+
+class CustomerDiscount(NamedTuple):
+    large_order: float
+    medium_order: float
+
+
+CUSTOMER_DISCOUNTS = {
+    "regular": CustomerDiscount(large_order=0.1, medium_order=0.05),
+    "vip": CustomerDiscount(large_order=0.15, medium_order=0.1),
+    "staff": CustomerDiscount(large_order=0.2, medium_order=0.15),
+}
 
 WELCOME_DISCOUNT = 0.05
 SPRING_MIN_TOTAL = 300
@@ -39,21 +46,12 @@ def calculate_order_total(items, customer_type, promo_code, region):
                     line = line - line * BULK_DISCOUNT
                 total = total + line
 
-    if customer_type == "regular":
+    discount = CUSTOMER_DISCOUNTS.get(customer_type)
+    if discount is not None:
         if total > LARGE_ORDER_TOTAL:
-            total = total - total * REGULAR_LARGE_DISCOUNT
+            total = total - total * discount.large_order
         elif total > MEDIUM_ORDER_TOTAL:
-            total = total - total * REGULAR_MEDIUM_DISCOUNT
-    elif customer_type == "vip":
-        if total > LARGE_ORDER_TOTAL:
-            total = total - total * VIP_LARGE_DISCOUNT
-        elif total > MEDIUM_ORDER_TOTAL:
-            total = total - total * VIP_MEDIUM_DISCOUNT
-    elif customer_type == "staff":
-        if total > LARGE_ORDER_TOTAL:
-            total = total - total * STAFF_LARGE_DISCOUNT
-        elif total > MEDIUM_ORDER_TOTAL:
-            total = total - total * STAFF_MEDIUM_DISCOUNT
+            total = total - total * discount.medium_order
 
     if promo_code == "WELCOME":
         total = total - total * WELCOME_DISCOUNT
