@@ -48,4 +48,3 @@ def test_patch_unknown_id_returns_404(client):
     response = client.patch("/items/999", json={"status": "done"})
 
     assert response.status_code == 404
-    
