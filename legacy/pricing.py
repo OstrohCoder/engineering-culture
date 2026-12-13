@@ -1,8 +1,7 @@
 """Розрахунок вартості замовлення.
 
-Модуль дістався разом із проєктом від попередньої команди. Він працює: тести
-в `tests/legacy/` фіксують його поточну поведінку. Рефакторити цей модуль ви
-будете на ЛР3, і ті самі тести мають лишитись зеленими без жодної правки.
+Підсумок складається з чотирьох кроків: сума позицій, знижка за типом клієнта,
+промокод, доставка. Кожен крок це окрема функція нижче.
 """
 
 from typing import NamedTuple
@@ -36,43 +35,58 @@ INTERNATIONAL_DELIVERY = 150
 INTERNATIONAL_DELIVERY_CHEAPER = 100
 
 
-def calculate_order_total(items, customer_type, promo_code, region):
+def _line_total(item):
+    quantity, price = item["quantity"], item["price"]
+    # Умова записана через not (... > 0), а не через <= 0: так NaN не потрапляє в підсумок.
+    if not (quantity > 0 and price > 0):
+        return 0
+    line = price * quantity
+    if quantity >= BULK_QUANTITY:
+        line = line - line * BULK_DISCOUNT
+    return line
+
+
+def _items_subtotal(items):
     total = 0
     for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= BULK_QUANTITY:
-                    line = line - line * BULK_DISCOUNT
-                total = total + line
+        total = total + _line_total(item)
+    return total
 
+
+def _apply_customer_discount(total, customer_type):
     discount = CUSTOMER_DISCOUNTS.get(customer_type)
-    if discount is not None:
-        if total > LARGE_ORDER_TOTAL:
-            total = total - total * discount.large_order
-        elif total > MEDIUM_ORDER_TOTAL:
-            total = total - total * discount.medium_order
+    if discount is None:
+        return total
+    if total > LARGE_ORDER_TOTAL:
+        return total - total * discount.large_order
+    if total > MEDIUM_ORDER_TOTAL:
+        return total - total * discount.medium_order
+    return total
 
+
+def _apply_promo_code(total, promo_code):
     if promo_code == "WELCOME":
-        total = total - total * WELCOME_DISCOUNT
-    if promo_code == "SPRING":
-        if total > SPRING_MIN_TOTAL:
-            total = total - SPRING_AMOUNT_OFF
+        return total - total * WELCOME_DISCOUNT
+    if promo_code == "SPRING" and total > SPRING_MIN_TOTAL:
+        return total - SPRING_AMOUNT_OFF
+    return total
 
+
+def _delivery_cost(total, region):
+    cheaper = total > CHEAPER_DELIVERY_TOTAL
     if region == "local":
-        delivery = 0
-    elif region == "national":
-        if total > CHEAPER_DELIVERY_TOTAL:
-            delivery = 0
-        else:
-            delivery = NATIONAL_DELIVERY
-    else:
-        if total > CHEAPER_DELIVERY_TOTAL:
-            delivery = INTERNATIONAL_DELIVERY_CHEAPER
-        else:
-            delivery = INTERNATIONAL_DELIVERY
+        return 0
+    if region == "national":
+        return 0 if cheaper else NATIONAL_DELIVERY
+    # Будь-який інший регіон рахується як міжнародний.
+    return INTERNATIONAL_DELIVERY_CHEAPER if cheaper else INTERNATIONAL_DELIVERY
 
-    total = total + delivery
+
+def calculate_order_total(items, customer_type, promo_code, region):
+    total = _items_subtotal(items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo_code(total, promo_code)
+    total = total + _delivery_cost(total, region)
     if total < 0:
         total = 0
     return round(total, 2)
