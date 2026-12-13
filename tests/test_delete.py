@@ -28,4 +28,3 @@ def test_repeated_delete_returns_404(client):
     response = client.delete(f"/items/{created['id']}")
 
     assert response.status_code == 404
-    
