@@ -1,3 +1,5 @@
+[![CI](https://github.com/OstrohCoder/engineering-culture/actions/workflows/ci.yml/badge.svg)](https://github.com/OstrohCoder/engineering-culture/actions/workflows/ci.yml)
+
 # Helpdesk кафедри
 
 Невеликий веб-сервіс на FastAPI для прийому заявок до кафедри. Студент або викладач створює заявку з назвою й описом, а співробітник кафедри бачить список заявок і статус кожної.
