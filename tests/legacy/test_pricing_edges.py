@@ -102,3 +102,16 @@ def test_international_delivery_costs_100_above_800():
 
 def test_delivery_threshold_uses_total_after_promo():
     assert total_for(840, promo="SPRING", region="national") == 850.0
+
+
+def test_vip_gets_large_discount():
+    assert total_for(1200, customer="vip") == 1020.0
+
+
+def test_bulk_discount_applies_per_line_not_to_total_quantity():
+    items = [{"price": 10, "quantity": 5}, {"price": 10, "quantity": 5}]
+    assert calculate_order_total(items, "guest", None, "local") == 100.0
+
+
+def test_total_is_rounded_to_two_decimals():
+    assert total_for(0.333) == 0.33
