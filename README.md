@@ -43,6 +43,12 @@ http://127.0.0.1:8000/docs. Хост і порт беруться зі змін�
 curl http://127.0.0.1:8000/health
 ```
 
+## Запуск з релізу
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/ostrohcoder/engineering-culture:v0.1.0
+```
+
 ## Тести і лінтер
 
 ```bash
