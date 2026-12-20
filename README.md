@@ -46,7 +46,7 @@ curl http://127.0.0.1:8000/health
 ## Запуск з релізу
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/ostrohcoder/engineering-culture:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/ostrohcoder/engineering-culture:v0.1.1
 ```
 
 ## Тести і лінтер
@@ -97,7 +97,7 @@ Dockerfile          збірка образу
 | Змінна | Що робить | За замовчуванням |
 |---|---|---|
 | `APP_NAME` | назва сервісу | `Starter Service` |
-| `APP_ENV` | середовище запуску | `local` |
+| `APP_ENV` | середовище запуску | обов'язкова, значення за замовчуванням немає |
 | `APP_HOST` | адреса, на якій слухає сервіс | `127.0.0.1` |
 | `APP_PORT` | порт сервісу | `8000` |
 | `APP_LOG_LEVEL` | рівень логування | `info` |
