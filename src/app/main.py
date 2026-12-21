@@ -1,17 +1,29 @@
 """HTTP-шар сервісу: чотири ендпойнти і нічого зайвого."""
 
+import logging
+
 from fastapi import FastAPI, HTTPException
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.observability import log_event, metrics_router, observe_requests
 from app.storage import storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+app.middleware("http")(observe_requests)
 app.include_router(summary_router)
+app.include_router(metrics_router)
+
+log_event(
+    logging.INFO,
+    "service.start",
+    app_name=settings.app_name,
+    env=settings.app_env,
+    version=__version__,
+)
 
 
 @app.get("/health")
@@ -35,7 +47,7 @@ def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> li
 @app.post("/items", response_model=Item, status_code=201)
 def create_item(payload: ItemCreate) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    log_event(logging.INFO, "item.created", item_id=item.id)
     return item
 
 
