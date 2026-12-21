@@ -7,3 +7,4 @@
 - [Пайплайн](ci.md): дефекти CI і як їх виправили
 - [ADR 0001](adr/0001-code-style.md): лінтер і форматер
 - [ADR 0002](adr/0002-pricing-refactoring.md): підхід до рефакторингу
+- [ADR 0003](adr/0003-api-key-from-environment.md): ключ доступу живе в оточенні
