@@ -2,7 +2,7 @@
 
 ## Статус
 
-Accepted, 21.12.2026, https://github.com/OstrohCoder/engineering-culture/pull/@PR@
+Accepted, 21.12.2026, https://github.com/OstrohCoder/engineering-culture/pull/41
 
 ## Контекст
 
