@@ -10,3 +10,4 @@
 - [ADR 0003](adr/0003-api-key-from-environment.md): ключ доступу живе в оточенні
 - [Runbook](runbook.md): що робити, коли сервіс не відповідає
 - [Onboarding](onboarding.md): звіти onboarding за README
+- [SLO](slo.md): цілі надійності і error budget
