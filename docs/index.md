@@ -11,3 +11,4 @@
 - [Runbook](runbook.md): що робити, коли сервіс не відповідає
 - [Onboarding](onboarding.md): звіти onboarding за README
 - [SLO](slo.md): цілі надійності і error budget
+- [Постмортем 2026-12-21](postmortems/2026-12-21-archive-window-zero-division.md): інцидент з 500 на GET /items
